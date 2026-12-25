@@ -29,3 +29,8 @@ media/
 # wrangler dev / Playwright MCP
 .wrangler/
 .playwright-mcp/
+
+.dev.vars*
+!.dev.vars.example
+!.env.example
+.cloudflare/

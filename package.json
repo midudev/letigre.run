@@ -10,7 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "deploy": "astro build && wrangler deploy",
+    "deploy": "astro build && cf deploy dist",
     "map": "node scripts/build-static-map.mjs",
     "images": "node scripts/optimize-images.mjs",
     "logos": "node scripts/optimize-logos.mjs",
@@ -23,6 +23,7 @@
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {
+    "cf": "1.2.0",
     "wrangler": "4.168.0"
   }
 }

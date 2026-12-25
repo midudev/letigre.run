@@ -10,7 +10,7 @@ Sitio de [Le Tigre Running Community](https://letigre.run): club de running del 
 
 - [Astro 7](https://astro.build) en modo estático (`output: 'static'`)
 - [Tailwind CSS 4](https://tailwindcss.com) + GSAP
-- Deploy en [Cloudflare Workers Assets](https://developers.cloudflare.com/workers/static-assets/) con Wrangler
+- Deploy en [Cloudflare Workers Assets](https://developers.cloudflare.com/workers/static-assets/) con [`cf`](https://developers.cloudflare.com/cf/) (Cloudflare CLI)
 
 Node `>=22.12` y [pnpm](https://pnpm.io).
 
@@ -28,7 +28,7 @@ El servidor local queda en `http://localhost:4321`.
 | `pnpm dev` | Servidor de desarrollo |
 | `pnpm build` | Build de producción en `dist/` |
 | `pnpm preview` | Previsualiza el build |
-| `pnpm deploy` | Build + `wrangler deploy` a Cloudflare |
+| `pnpm deploy` | Build + `cf deploy dist` a Cloudflare |
 
 ## Contenido
 
@@ -102,7 +102,7 @@ Las fuentes originales que no van al sitio pueden vivir en `media/` (está en `.
 pnpm deploy
 ```
 
-Equivale a `astro build && wrangler deploy`. El Worker `letigre-run` sirve `dist/` como assets estáticos. Dominio: `https://letigre.run`.
+Equivale a `astro build && cf deploy dist` (config en [`cloudflare.config.ts`](cloudflare.config.ts)). El Worker `letigre-run` sirve `dist/` como assets estáticos. Dominio: `https://letigre.run`.
 
 Cabeceras de caché, HSTS y seguridad: [`public/_headers`](public/_headers). En el panel de Cloudflare hace falta **Always Use HTTPS** para redirigir HTTP → HTTPS.
 
