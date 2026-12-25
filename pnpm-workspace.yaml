@@ -24,3 +24,7 @@ minimumReleaseAgeExclude:
 
 # Versiones exactas en package.json (sin ^ ni ~) al hacer add/update
 savePrefix: ''
+overrides:
+  'ws@>=8 <8.23.0': 8.23.3
+  'css-what@>=6 <8.1.0': 8.1.0
+  'domutils@3': 4.1.2
