@@ -18,7 +18,7 @@ export const SITE = {
   /** Nombre completo de la comunidad (`alternateName` en los datos estructurados) */
   legalName: 'Le Tigre Running Community',
   /** ≤ 60 caracteres: Google corta los títulos más largos */
-  title: 'Run with Le Tigre · Club de running en El Prat de Llobregat',
+  title: 'Club de running en El Prat de Llobregat | Le Tigre',
   /** ≤ 155 caracteres: Google corta las descripciones más largas */
   description:
     'Club de running gratis en El Prat de Llobregat. Sábados a las 8:00 desde Le Tigré Cakes, a 5:30-5:45 min/km, con café antes y croissants a la vuelta.'
