@@ -3,7 +3,8 @@
 // el póster y el frame 0 son la misma imagen.
 //
 // Offline only: no forma parte de `pnpm build` ni del deploy.
-// Requiere ffmpeg e ImageMagick 7 (`magick`) en el PATH.
+// Usa silice (macOS 26+ con Apple Silicon) y, si falta o falla, ffmpeg.
+// Requiere uno de los dos e ImageMagick 7 (`magick`) en el PATH.
 //
 // Uso: pnpm posters
 import { execFileSync } from 'node:child_process'
@@ -14,17 +15,41 @@ const DIR = 'public/videos/web'
 const WEBP_QUALITY = 82
 const JPEG_QUALITY = 85
 
-function requireBin(bin, install) {
+function hasBin(bin) {
   try {
     execFileSync(bin, ['-version'], { stdio: 'ignore' })
+    return true
   } catch {
-    console.error(`[posters] Hace falta \`${bin}\` en el PATH.\n         ${install}`)
-    process.exit(1)
+    return false
   }
 }
 
-requireBin('ffmpeg', 'brew install ffmpeg')
+function requireBin(bin, install) {
+  if (hasBin(bin)) return
+  console.error(`[posters] Hace falta \`${bin}\` en el PATH.\n         ${install}`)
+  process.exit(1)
+}
+
+const hasSilice = hasBin('silice')
+if (!hasSilice) requireBin('ffmpeg', 'brew install ffmpeg')
 requireBin('magick', 'brew install imagemagick')
+
+// Primer frame decodificado, sin seek (evita keyframe anterior incorrecto)
+function extractFirstFrame(mp4, png) {
+  const args = ['-hide_banner', '-loglevel', 'error', '-y', '-i', mp4]
+  args.push('-frames:v', '1', '-update', '1', png)
+
+  if (hasSilice) {
+    try {
+      execFileSync('silice', args, { stdio: 'inherit' })
+      return
+    } catch {
+      console.warn(`[posters] silice ha fallado con ${mp4}; pruebo con ffmpeg`)
+    }
+  }
+
+  execFileSync('ffmpeg', args, { stdio: 'inherit' })
+}
 
 const files = (await readdir(DIR)).filter((f) => f.endsWith('.mp4')).sort()
 
@@ -47,24 +72,7 @@ for (const file of files) {
   const webp = join(DIR, `${base}.webp`)
   const jpg = join(DIR, `${base}.jpg`)
 
-  // Primer frame decodificado, sin seek (evita keyframe anterior incorrecto)
-  execFileSync(
-    'ffmpeg',
-    [
-      '-hide_banner',
-      '-loglevel',
-      'error',
-      '-y',
-      '-i',
-      mp4,
-      '-frames:v',
-      '1',
-      '-update',
-      '1',
-      png
-    ],
-    { stdio: 'inherit' }
-  )
+  extractFirstFrame(mp4, png)
 
   execFileSync(
     'magick',
