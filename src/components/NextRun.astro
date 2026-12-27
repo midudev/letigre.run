@@ -95,24 +95,3 @@ const { alignEnd = false, class: className = '' } = Astro.props
     }
   }
 </style>
-
-<script>
-  import { formatRunDate, getNextRun } from '@/lib/next-run'
-
-  const section = document.querySelector<HTMLElement>('[data-next-run]')
-  const dateEl = section?.querySelector<HTMLElement>('[data-next-run-date]')
-
-  if (section && dateEl) {
-    const render = () => {
-      const run = getNextRun()
-      const date = formatRunDate(run.startsAt)
-
-      dateEl.textContent = run.isToday ? `Hoy, ${date.split(', ')[1]}` : date
-      section.dataset.state = 'ready'
-    }
-
-    render()
-    // Por si alguien deja la pestaña abierta y cruza la hora de salida
-    setInterval(render, 60_000)
-  }
-</script>

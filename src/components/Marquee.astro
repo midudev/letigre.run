@@ -26,7 +26,7 @@ const groups = [0, 1]
 
 // Repetir los textos dentro de cada grupo evita que `justify-around` tenga
 // espacio de sobra que repartir y separe las frases en pantallas anchas.
-const repeated = [items, items, items].flat()
+const repeated = [...items, ...items]
 ---
 
 {/* La cinta inclinada tiene que ser más ancha que la pantalla para que no se
@@ -43,14 +43,14 @@ const repeated = [items, items, items].flat()
     style={`transform: rotate(${tilt}deg);`}
   >
     {
-      groups.map((groupIndex) => (
+      groups.map(() => (
         <div
           class:list={[
             'marquee__track',
             reverse ? 'animate-marquee-reverse' : 'animate-marquee'
           ]}
           style={`--marquee-duration: ${duration};`}
-          aria-hidden={groupIndex === 1 ? 'true' : undefined}
+          aria-hidden="true"
         >
           {repeated.map((item) => (
             <span class="marquee__item">

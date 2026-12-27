@@ -1,3 +1,5 @@
+import { madridDate } from './lib/calendar'
+
 /**
  * Colores oficiales de Le Tigre Running Community.
  * Muestreados del logo de la camiseta (lima hue 79° sobre negro).
@@ -75,71 +77,75 @@ export interface Race {
   /** Fecha de la carrera en formato ISO (YYYY-MM-DD) */
   date: string
   name: string
-  /** Distancia en kilómetros. `null` si depende del formato */
-  km: number | null
+  /** Distancia en kilómetros */
+  km: number
   /** Ciudad o pueblo donde se corre */
   place: string
   /** Una frase que explique qué tiene de especial */
   blurb: string
   /** Fondo local de la tarjeta. Cada carrera debe usar una imagen distinta. */
   image: string
-  /** `full` cuando ya no quedan plazas para el grupo */
-  status?: 'full'
+  url: string
 }
 
+export const BARCELONA = {
+  date: '2027-03-14',
+  name: 'Zurich Marató de Barcelona',
+  km: 42.195,
+  place: 'Barcelona',
+  url: 'https://zurichmaratobarcelona.es/es/',
+  blurb: 'El objetivo de marzo. Calcula tu ritmo y apunta los tiempos de paso antes de salir a por los 42,195 km.',
+  image: '/images/races/barcelona.svg'
+} satisfies Race
+
 export const RACES: Race[] = [
-  {
-    date: '2026-11-08',
-    name: 'Behobia - San Sebastián',
-    km: 20,
-    place: 'Guipúzcoa',
-    blurb:
-      'La clásica: 20 km de Behobia a Donosti con el Alto de Gaintxurizketa en medio y miles de personas animando en la carretera.',
-    image: '/images/races/behobia-san-sebastian.webp'
-  },
-  {
-    date: '2026-11-29',
-    name: 'Jean Bouin',
-    km: 10,
-    place: 'Barcelona',
-    blurb:
-      'La carrera popular más antigua de España. 10K por Montjuïc y el centro de Barcelona con más de un siglo de historia.',
-    image: '/images/races/jean-bouin.webp'
-  },
-  {
-    date: '2026-12-06',
-    name: 'Maratón Valencia',
-    km: 42,
-    place: 'Valencia',
-    blurb:
-      'El maratón del año: llano, rapidísimo y con meta flotando sobre la pasarela azul de la Ciudad de las Artes.',
-    image: '/images/races/valencia-marathon.webp'
-  },
-  {
-    date: '2026-12-12',
-    name: '24 Horas BCN',
-    km: null,
-    place: 'Barcelona',
-    status: 'full',
-    blurb:
-      'Cupo lleno, pero el año que viene se puede repetir. Pregúntanos y te contamos qué tal es la experiencia de dar vueltas 24 horas seguidas.',
-    image: '/images/races/barcelona-24h.webp'
-  },
   {
     date: '2026-12-31',
     name: 'Cursa dels Nassos',
     km: 10,
     place: 'Barcelona',
-    blurb:
-      'La San Silvestre de Barcelona: 10K el 31 de diciembre para despedir el año corriendo antes de la cena.',
+    url: 'https://cursadenassos.barcelona/es/la-carrera/reglamento2',
+    blurb: 'Despedimos el año a orillas del mar. Diez kilómetros antes de las uvas para dejar una última marca en el reloj.',
     image: '/images/races/cursa-dels-nassos.webp'
+  },
+  {
+    date: '2027-01-24',
+    name: 'La Mitja de Granollers',
+    km: 21.0975,
+    place: 'Granollers',
+    url: 'https://lamitja.cat/la-mitja-ja-te-data-24-de-gener-de-2027/',
+    blurb: 'De Granollers a la Garriga y vuelta por les Franqueses. Guarda piernas para la segunda mitad.',
+    image: '/videos/web/letgire-running-2.webp'
+  },
+  {
+    date: '2027-01-31',
+    name: 'Cursa Moritz Sant Antoni',
+    km: 10,
+    place: 'Barcelona',
+    url: 'https://cursasantantoni.cat/10k/',
+    blurb: 'Un 10K por el Eixample para medir cómo va el invierno. También hay un 5K en la misma mañana.',
+    image: '/videos/web/hero.webp'
+  },
+  {
+    date: '2027-02-14',
+    name: 'Mitja Marató de Barcelona',
+    km: 21.0975,
+    place: 'Barcelona',
+    url: 'https://www.mitjamarato.barcelona/es/',
+    blurb: 'A cuatro semanas de la Marató, una buena ocasión para probar las zapatillas y los avituallamientos de marzo.',
+    image: '/images/playa/playa-420.webp'
+  },
+  BARCELONA,
+  {
+    date: '2027-12-05',
+    name: 'Maratón Valencia',
+    km: 42.195,
+    place: 'Valencia',
+    url: 'https://www.valenciaciudaddelrunning.com/evento/maraton-valencia/',
+    blurb: 'Para quienes prefieran los 42 km en otoño. El premio final es cruzar la pasarela azul de la Ciudad de las Artes.',
+    image: '/images/races/valencia-marathon.webp'
   }
 ]
-
-const raceImages = RACES.map((race) => race.image)
-if (new Set(raceImages).size !== raceImages.length) {
-  throw new Error('Cada carrera debe tener una imagen de fondo distinta')
-}
 
 export interface FaqItem {
   question: string
@@ -256,7 +262,7 @@ export const FAQ: FaqItem[] = [
 
 /** Carreras que aún no han pasado, ordenadas por fecha. */
 export function upcomingRaces(now = new Date()): Race[] {
-  const today = now.toISOString().slice(0, 10)
+  const today = madridDate(now)
   return RACES.filter((race) => race.date >= today).sort((a, b) =>
     a.date.localeCompare(b.date)
   )

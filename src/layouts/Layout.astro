@@ -8,12 +8,14 @@ interface Props {
   description?: string
   /** Páginas que no deben indexarse (404): sin canonical ni datos estructurados */
   noindex?: boolean
+  calculator?: boolean
 }
 
 const {
   title = SITE.title,
   description = SITE.description,
   noindex = false,
+  calculator = false,
 } = Astro.props
 
 const canonical = new URL(Astro.url.pathname, Astro.site)
@@ -98,7 +100,7 @@ const structuredData = {
       name: title,
       description,
       isPartOf: { "@id": `${Astro.site}#website` },
-      about: { "@id": `${Astro.site}#club` },
+      about: { "@id": calculator ? `${canonical.href}#calculator` : `${Astro.site}#club` },
       primaryImageOfPage: {
         "@type": "ImageObject",
         url: ogImageUrl,
@@ -107,7 +109,18 @@ const structuredData = {
       },
       inLanguage: "es-ES",
     },
-    {
+    calculator ? {
+      "@type": "WebApplication",
+      "@id": `${canonical.href}#calculator`,
+      name: "Calculadora de ritmo de maratón",
+      description,
+      url: canonical.href,
+      applicationCategory: "SportsApplication",
+      operatingSystem: "Web",
+      isAccessibleForFree: true,
+      inLanguage: "es-ES",
+      publisher: { "@id": `${Astro.site}#club` },
+    } : {
       "@type": "FAQPage",
       mainEntity: FAQ.map((item) => ({
         "@type": "Question",

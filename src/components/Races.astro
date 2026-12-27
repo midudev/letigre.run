@@ -11,24 +11,25 @@ const races = upcomingRaces()
     <p class="eyebrow">Calendario Social Run</p>
     <h2 class="heading-section mt-3">
       Próximas carreras<br />
-      <span class="text-brand">con gente del club</span>
+      <span class="text-brand">para correr en grupo</span>
     </h2>
     <p class="lede mt-5">
-      En todas estas ya hay alguien del Social Run apuntado. Si te animas a
-      alguna, dilo en el grupo y nos organizamos para ir juntos.
+      Consulta la fecha y los detalles de cada prueba. Si te animas,{' '}
+      <a href={LINKS.whatsapp} class="text-brand underline">dilo en el grupo</a> y nos organizamos para ir juntos.
     </p>
   </Reveal>
 
-  <ul class="mt-10 grid gap-4 sm:grid-cols-2">
+  <p data-empty-races hidden={!!races.length} class="lede mt-6">Estamos preparando el próximo calendario.</p>
+  <ul data-races class="mt-10 grid gap-4 sm:grid-cols-2">
     {
       races.map((race, index) => {
         const { day, month } = formatRaceDate(race.date)
-        const isFull = race.status === 'full'
+        const distance = race.km.toLocaleString('es-ES', { maximumFractionDigits: 4 })
 
         return (
           <Reveal as="li" order={index}>
             <a
-              href={LINKS.whatsapp}
+              href={race.url}
               target="_blank"
               rel="noopener noreferrer"
               class="card-race group"
@@ -40,38 +41,34 @@ const races = upcomingRaces()
                 height="540"
                 loading="lazy"
                 decoding="async"
-                class="card-race__image"
+                class:list={['card-race__image', race.image.endsWith('.svg') && 'skyline']}
               />
               <HalftoneFade direction="left" class="z-10" />
               <span class="card-race__shade" aria-hidden="true"></span>
 
               <div class="card-race__content">
-                <div class="flex items-start gap-4">
-                  <span class="flex w-12 shrink-0 flex-col items-center leading-none">
+                <div class="flex items-start gap-2 sm:gap-4">
+                  <time datetime={race.date} class="flex w-12 shrink-0 flex-col items-center leading-none">
                     <span class="font-display text-3xl text-brand">{day}</span>
-                    <span class="mt-1 text-[0.65rem] tracking-widest text-white/60 uppercase">
+                    <span class="mt-1 text-[0.65rem] tracking-widest text-white/80 uppercase">
                       {month}
                     </span>
-                  </span>
+                    <span class="mt-1 text-xs text-white/80">{race.date.slice(0, 4)}</span>
+                  </time>
 
                   <span class="min-w-0 flex-1">
-                    <span class="block font-display text-xl leading-tight uppercase">
+                    <span class="block font-display text-lg leading-tight uppercase sm:text-xl">
                       {race.name}
                     </span>
-                    <span class="text-xs tracking-wider text-white/60 uppercase">
+                    <span class="text-xs tracking-wider text-white/80 uppercase">
                       {race.place}
                     </span>
                   </span>
 
                   <span
-                    class:list={[
-                      'shrink-0 rounded-full border bg-ink-950/45 px-3 py-1 font-display text-sm backdrop-blur-sm transition-colors',
-                      isFull
-                        ? 'border-white/35 text-white/70'
-                        : 'border-brand/55 text-brand group-hover:bg-brand group-hover:text-ink-950'
-                    ]}
+                    class="shrink-0 rounded-full border border-brand/55 bg-ink-950/80 px-2 py-1 font-display text-sm text-brand group-hover:bg-brand group-hover:text-ink-950"
                   >
-                    {isFull ? 'Completo' : `${race.km} km`}
+                    {distance} km
                   </span>
                 </div>
 
@@ -86,11 +83,11 @@ const races = upcomingRaces()
     }
   </ul>
 
-  <p class="mt-4 text-right text-[0.65rem] tracking-wider text-white/35 uppercase">
+  <p class="mt-4 text-right text-[0.65rem] tracking-wider text-white/60 uppercase">
     <a
       href="/images/races/ATTRIBUTION.txt"
       target="_blank"
-      class="transition-colors hover:text-white/60"
+      class="transition-colors hover:text-white/80"
     >
       Créditos fotográficos
     </a>

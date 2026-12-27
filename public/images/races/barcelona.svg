@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 116" fill="#06030b">
+  <defs>
+    <path id="spire" d="M0 0l3 5-2 4 5 36 2 3v27H-8V48l2-3 5-36-2-4z"/>
+    <path id="palm" d="M0 0q1-19-3-31-9 4-10 14-4-10 5-15-9 0-13 6 2-11 15-10-6-6-13-6 10-5 16 4 1-10 11-11-6 5-7 12 10-6 18 2-10-2-15 2 10 2 10 12-6-8-13-8Q4-16 5 0z"/>
+    <path id="block" d="M0 0v-24h6v-8h8v4h8V0z"/>
+  </defs>
+  <path d="M0 101h640v15H0zM0 100l42-19 38 8 53-11 67 22 107-19 47 12 54-12 94 13 54-13 84 14v10H0z" opacity=".24"/>
+  <path d="M0 82h16V69h12v10h5v9h18v14h17q5-42 38-65-7 28 3 65h16V89h22V78h10v-4h18v17h14v11h16V72h8V61h4v11h6v30h4V80h11v22h19V90h34v12h17V91h35v-9h9v10h15v10h21V87h20v15h27V76h4V66h3v10h9v26h4V86h16v16h48V81h25v21h19V76h10V65h13V55h9v47h3V59h24v43h17V78h16v24h9V87h15v29H0z"/>
+  <use href="#palm" x="48" y="106"/><use href="#palm" x="137" y="106"/>
+  <use href="#palm" x="363" y="110"/><use href="#palm" x="540" y="106"/>
+  <use href="#block" x="179" y="110"/><use href="#block" x="318" y="106"/>
+  <use href="#block" x="410" y="104"/><use href="#block" x="614" y="110"/>
+  <path d="M245 105V87l9-15 13-7 8-46h4l8 46 14 7 11 15v20zM276 22V10h-4V7h4V2h3v5h4v3h-4v12z"/>
+  <use href="#spire" x="254" y="39"/><use href="#spire" x="265" y="28"/>
+  <use href="#spire" x="290" y="28"/><use href="#spire" x="301" y="39"/>
+  <path d="M372 103V58c0-33 33-38 33 0v45zM474 104V65h3V53h5v8h24v-8h5v12h3v39h-9V83a11 11 0 0 0-22 0v21z"/>
+</svg>

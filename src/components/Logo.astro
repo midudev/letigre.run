@@ -16,16 +16,22 @@ interface Props {
 
 const { variant = 'cat', title, class: className = '' } = Astro.props
 
-const VARIANTS = { cat: CatOnly, badge: CatBadge, croissant: Croissant }
-const Svg = VARIANTS[variant]
+// El logotipo principal se pinta al leer el HTML. Los símbolos repetidos
+// comparten el mismo SVG en caché, conservando el color de cada contexto.
+const icon = variant === 'badge' ? CatBadge : CatOnly
 ---
 
-{/* Los SVG traen `width`/`height` de Illustrator: `h-auto` deja que la altura
-     la marque el viewBox cuando el ancho se fija por CSS. Los trazos usan
-     `currentColor`, así que el color se hereda con `text-*`. */}
-<Svg
-  class:list={['h-auto', className]}
-  role={title ? 'img' : undefined}
-  aria-label={title}
-  aria-hidden={title ? undefined : 'true'}
-/>
+{variant === 'croissant' ? (
+  <Croissant class:list={['h-auto', className]} role="img" aria-label={title} />
+) : (
+  <span
+    class:list={['block bg-current', className]}
+    style={{
+      aspectRatio: `${icon.width}/${icon.height}`,
+      mask: `url(${icon.src}) center / contain no-repeat`
+    }}
+    role={title ? 'img' : undefined}
+    aria-label={title}
+    aria-hidden={title ? undefined : 'true'}
+  ></span>
+)}

@@ -85,6 +85,16 @@ import { CLUB } from '@/consts'
 
     <MeetingPoint />
 
+    <aside class="container-page">
+      <div class="flex flex-wrap items-center justify-between gap-6 border-y border-brand/30 py-9">
+        <div>
+          <h2 class="heading-section">Objetivo <span class="text-brand">Barcelona</span></h2>
+          <p class="lede mt-3">De tu 5K, 10K o media a los 42,195 km. Calcula tu ritmo y cada parcial.</p>
+        </div>
+        <a href="/calculadora-ritmo-maraton/" class="btn-brand">Calculadora de ritmo de maratón</a>
+      </div>
+    </aside>
+
     <Races />
 
     <Marquee
@@ -108,3 +118,44 @@ import { CLUB } from '@/consts'
   <Footer />
   <StickyCta />
 </Layout>
+
+<script>
+  import { madridDate } from '@/lib/calendar'
+  import { formatRunDate, getNextRun } from '@/lib/next-run'
+  import { observeVideos } from '@/lib/videos'
+
+  // Actualiza el HTML entre despliegues al cambiar de día o pasar la salida.
+  const section = document.querySelector<HTMLElement>('[data-next-run]')!
+  const dateEl = section.querySelector<HTMLElement>('[data-next-run-date]')!
+  const races = document.querySelector('[data-races]')!
+  let day = ''
+  let next = 0
+
+  function refreshCalendar() {
+    if (document.hidden) return
+    const now = new Date()
+    const today = madridDate(now)
+    if (day === today && now.getTime() < next) return
+
+    day = today
+    for (const date of races.querySelectorAll('time')) {
+      if (date.dateTime < day) date.closest('li')?.remove()
+    }
+    document.querySelector<HTMLElement>('[data-empty-races]')!.hidden = !!races.childElementCount
+
+    const run = getNextRun(now)
+    next = run.startsAt.getTime()
+    const date = formatRunDate(run.startsAt)
+    dateEl.textContent = run.isToday ? `Hoy, ${date.split(', ')[1]}` : date
+    section.dataset.state = 'ready'
+  }
+
+  refreshCalendar()
+  setInterval(refreshCalendar, 60_000)
+  document.addEventListener('visibilitychange', refreshCalendar)
+
+
+  // El vídeo espera al primer pintado del póster y las fuentes.
+  if ('requestIdleCallback' in window) requestIdleCallback(observeVideos, { timeout: 1800 })
+  else requestAnimationFrame(() => requestAnimationFrame(observeVideos))
+</script>

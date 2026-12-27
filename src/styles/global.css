@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
 
 /*
  * Fallback metric-matched de Anton (Capsize / Chrome font-fallbacks).
@@ -159,6 +159,11 @@
     font-optical-sizing: auto;
   }
 
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 4px;
+  }
+
   ::selection {
     background-color: var(--color-brand);
     color: var(--color-ink-950);
@@ -310,11 +315,11 @@
 
   /* —— Cards (`group` se añade en el markup para group-hover) —— */
   .card-race {
-    @apply relative isolate flex h-full flex-col overflow-hidden rounded-3xl border-2 border-brand/25 bg-ink-900 p-5 transition-[border-color,box-shadow] duration-300 hover:border-brand/65 hover:shadow-[0_18px_45px_-28px] hover:shadow-brand/50;
+    @apply relative isolate flex h-full flex-col overflow-hidden rounded-3xl border-2 border-brand/25 bg-ink-900 p-4 sm:p-5 transition-[border-color,box-shadow] duration-300 hover:border-brand/65 hover:shadow-[0_18px_45px_-28px] hover:shadow-brand/50;
   }
 
   .card-race__image {
-    @apply pointer-events-none absolute inset-y-0 right-0 z-0 h-full w-auto max-w-none scale-105 object-cover opacity-80 saturate-110 transition-[transform,opacity] duration-500 ease-out;
+    @apply pointer-events-none absolute inset-y-0 right-0 z-0 h-full w-[65%] max-w-none scale-105 object-cover opacity-80 saturate-110 transition-[transform,opacity] duration-500 ease-out;
     -webkit-mask-image: linear-gradient(
       to right,
       transparent 0%,
@@ -331,6 +336,12 @@
     );
   }
 
+  .card-race__image.skyline {
+    object-fit: contain;
+    object-position: bottom;
+    background: var(--color-brand);
+  }
+
   .card-race:hover .card-race__image {
     @apply scale-110 opacity-90;
   }
@@ -339,8 +350,8 @@
     @apply pointer-events-none absolute inset-0 z-10;
     background: linear-gradient(
       to top,
-      rgb(6 3 11 / 0.5),
-      transparent 68%
+      rgb(6 3 11 / 0.85),
+      rgb(6 3 11 / 0.42) 68%
     );
   }
 

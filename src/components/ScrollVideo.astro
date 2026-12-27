@@ -34,7 +34,7 @@ const objectPos =
   focus === 'bottom' ? 'object-bottom sm:object-center' : 'object-center'
 ---
 
-<article class="split-wide" data-scroll-video-section>
+<article class="split-wide">
   <Reveal class:list={['relative', flip && 'md:order-2']}>
     <div class="frame-media-ink">
       {/* Cuadrado en móvil: un 9/16 a pantalla completa obliga a scrollear el
@@ -52,6 +52,7 @@ const objectPos =
         alt=""
         aria-hidden="true"
         loading="lazy"
+        fetchpriority="low"
         decoding="async"
         draggable="false"
         class:list={[
@@ -72,7 +73,7 @@ const objectPos =
         disablepictureinpicture
         tabindex="-1"
         aria-label={title}
-        data-scroll-video
+        data-loop
       >
         {/* Sólo MP4: probado VP9/WebM y a igual tamaño daba peor SSIM que
              x264 con este material (mucho grano y movimiento). */}
@@ -81,7 +82,7 @@ const objectPos =
 
       {/* Barra de progreso del clip */}
       <div class="absolute inset-x-0 bottom-0 z-20 h-1 bg-ink-950/50">
-        <div class="h-full w-0 bg-brand" data-video-progress></div>
+        <div class="h-full origin-left [transform:scaleX(0)] bg-brand" data-video-progress></div>
       </div>
     </div>
 
@@ -104,100 +105,3 @@ const objectPos =
     <p class="lede mt-5">{description}</p>
   </Reveal>
 </article>
-
-<script>
-  const videos =
-    document.querySelectorAll<HTMLVideoElement>('[data-scroll-video]')
-
-  /** Quita el poster en capa cuando el vídeo ya ha pintado un frame real. */
-  function armPosterHandoff(video: HTMLVideoElement) {
-    const poster = video.parentElement?.querySelector<HTMLElement>(
-      '[data-video-poster]'
-    )
-    // `arming` evita apilar callbacks si el clip entra/sale del viewport
-    // varias veces antes del primer frame.
-    if (
-      !poster ||
-      poster.dataset.handedOff === '1' ||
-      poster.dataset.arming === '1'
-    ) {
-      return
-    }
-    poster.dataset.arming = '1'
-
-    const handoff = () => {
-      if (poster.dataset.handedOff === '1') return
-      poster.dataset.handedOff = '1'
-      // Sin fade: el frame del vídeo ya está en pantalla; quitar el poster
-      // al instante evita un crossfade que se nota como lag.
-      poster.hidden = true
-    }
-
-    // requestVideoFrameCallback = “hay píxeles del vídeo en pantalla”.
-    // Fallback: doble rAF tras `playing` para dejar que el compositor pinte.
-    const v = video as HTMLVideoElement & {
-      requestVideoFrameCallback?: (cb: () => void) => number
-    }
-
-    if (typeof v.requestVideoFrameCallback === 'function') {
-      v.requestVideoFrameCallback(() => {
-        requestAnimationFrame(handoff)
-      })
-    } else {
-      const onPlaying = () => {
-        requestAnimationFrame(() => requestAnimationFrame(handoff))
-        video.removeEventListener('playing', onPlaying)
-      }
-      video.addEventListener('playing', onPlaying)
-    }
-  }
-
-  // Empieza a bajar el MP4 un poco antes de entrar del todo, para que al
-  // hacer play el primer frame llegue casi al momento y el handoff sea limpio.
-  const warmer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue
-        const video = entry.target as HTMLVideoElement
-        video.preload = 'auto'
-        warmer.unobserve(video)
-      }
-    },
-    { rootMargin: '40% 0px' }
-  )
-
-  // Cada vídeo arranca al entrar en pantalla y se pausa al salir.
-  const player = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        const video = entry.target as HTMLVideoElement
-
-        if (entry.isIntersecting) {
-          armPosterHandoff(video)
-          video.play().catch(() => {
-            // Autoplay bloqueado (p.ej. ahorro de datos): se queda el poster
-          })
-        } else {
-          video.pause()
-        }
-      }
-    },
-    { threshold: 0.35 }
-  )
-
-  for (const video of videos) {
-    warmer.observe(video)
-    player.observe(video)
-
-    const progress = video
-      .closest('[data-scroll-video-section]')
-      ?.querySelector<HTMLElement>('[data-video-progress]')
-
-    if (!progress) continue
-
-    video.addEventListener('timeupdate', () => {
-      if (!video.duration) return
-      progress.style.width = `${(video.currentTime / video.duration) * 100}%`
-    })
-  }
-</script>

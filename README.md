@@ -1,6 +1,6 @@
 # Run with Le Tigre
 
-Sitio de [Le Tigre Running Community](https://letigre.run): club de running del Prat de Llobregat. Landing estática con la próxima salida, el calendario de carreras, el punto de encuentro y las FAQ.
+Sitio de [Le Tigre Running Community](https://letigre.run): club de running del Prat de Llobregat. Web estática con la próxima salida, el calendario de carreras, el punto de encuentro, las FAQ y una [calculadora de ritmo de maratón](https://letigre.run/calculadora-ritmo-maraton/).
 
 **Sábados 8:00** · Le Tigré Cakes · ritmos 5:30–5:45 min/km · sin cuotas.
 
@@ -9,10 +9,10 @@ Sitio de [Le Tigre Running Community](https://letigre.run): club de running del 
 ## Stack
 
 - [Astro 7](https://astro.build) en modo estático (`output: 'static'`)
-- [Tailwind CSS 4](https://tailwindcss.com) + GSAP
+- [Tailwind CSS 4](https://tailwindcss.com)
 - Deploy en [Cloudflare Workers Assets](https://developers.cloudflare.com/workers/static-assets/) con [`cf`](https://developers.cloudflare.com/cf/) (Cloudflare CLI)
 
-Node `>=22.12` y [pnpm](https://pnpm.io).
+Node `>=24` y [pnpm](https://pnpm.io).
 
 ## Arrancar
 
@@ -70,16 +70,19 @@ export const SPECIAL_RUNS = [
 
 ```ts
 {
-  date: '2026-10-04',
-  name: 'Media de Logroño',
-  km: 21,
-  place: 'Logroño',
-  blurb: 'Una frase que explique qué tiene de especial.',
-  image: '/images/races/media-logrono.webp'
+  date: '2027-12-05',
+  name: 'Maratón Valencia',
+  km: 42.195,
+  place: 'Valencia',
+  url: 'https://www.valenciaciudaddelrunning.com/evento/maraton-valencia/',
+  blurb: 'Meta en la Ciudad de las Artes.',
+  image: '/images/races/valencia-marathon.webp'
 }
 ```
 
-Cada carrera necesita una imagen distinta en `public/images/races/`, en WebP de 960×540 (`magick foto.jpg -resize 960x540^ -gravity center -extent 960x540 -quality 76 nombre.webp`). Si el cupo del grupo está lleno, añade `status: 'full'`.
+Usa una imagen local distinta y una URL oficial para cada prueba. Las fechas se filtran al compilar y en el navegador según el calendario de Madrid. Al cambiar de edición de Barcelona, actualiza también la fecha de `BARCELONA` y revisa el límite de tiempo del reglamento en la calculadora.
+
+La calculadora usa Riegel con exponente 1,06 y admite margen adicional en minutos. La tabla de volumen es una referencia del plan Novice 1 de Hal Higdon, independiente de la marca. Ejecuta `bun test` para comprobar los cálculos y el calendario.
 
 ## Assets
 

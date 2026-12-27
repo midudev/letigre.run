@@ -11,23 +11,13 @@ export default defineConfig({
   site: 'https://letigre.run',
   output: 'static',
   devToolbar: { enabled: false },
-  integrations: [
-    sitemap({
-      // Cada despliegue cambia contenido (carreras, textos): fecha del build
-      lastmod: new Date()
-    })
-  ],
+  integrations: [sitemap()],
   // Las fotos se optimizan offline con `pnpm images` y se sirven desde
   // public/images con <picture>. Sin Sharp en el build de Astro.
   image: {
     service: {
       entrypoint: 'astro/assets/services/noop'
     }
-  },
-  build: {
-    // El CSS del sitio son ~8 KB: en línea evita una petición bloqueante
-    // en la ruta crítica
-    inlineStylesheets: 'always'
   },
   fonts: [
     {

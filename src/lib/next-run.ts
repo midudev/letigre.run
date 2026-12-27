@@ -1,7 +1,5 @@
 import { CLUB, SPECIAL_RUNS, SKIPPED_RUNS } from '@/consts'
-
-/** Zona horaria del club: la salida es a las 8:00 de El Prat, no del visitante */
-const TZ = 'Europe/Madrid'
+import { CLUB_TIMEZONE as TZ } from './calendar'
 
 const SATURDAY = 6
 
@@ -22,20 +20,19 @@ export interface NextRun {
   place: string
 }
 
-/** Componentes de calendario de un instante en la zona del club */
-function partsInTz(timestamp: number) {
-  const formatter = new Intl.DateTimeFormat('en-CA', {
-    timeZone: TZ,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    weekday: 'short',
-    hourCycle: 'h23'
-  })
+const formatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: TZ,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  weekday: 'short',
+  hourCycle: 'h23',
+})
 
+function partsInTz(timestamp: number) {
   const parts: Record<string, string> = {}
   for (const { type, value } of formatter.formatToParts(timestamp)) {
     parts[type] = value
@@ -50,7 +47,7 @@ function partsInTz(timestamp: number) {
     hour: Number(parts.hour),
     minute: Number(parts.minute),
     second: Number(parts.second),
-    weekday: weekdays.indexOf(parts.weekday ?? '')
+    weekday: weekdays.indexOf(parts.weekday ?? ''),
   }
 }
 
@@ -70,7 +67,7 @@ function tzToTimestamp(
   month: number,
   day: number,
   hour: number,
-  minute: number
+  minute: number,
 ) {
   const naive = Date.UTC(year, month - 1, day, hour, minute)
   const guess = naive - tzOffset(naive)
@@ -104,7 +101,7 @@ export function getNextRun(now: Date = new Date()): NextRun {
     return {
       run,
       startsAt: tzToTimestamp(year, month, day, runTime.hour, runTime.minute),
-      time: run.time ?? CLUB.time
+      time: run.time ?? CLUB.time,
     }
   })
     .filter((entry) => entry.startsAt > timestamp)
@@ -114,12 +111,11 @@ export function getNextRun(now: Date = new Date()): NextRun {
   // Sábados a partir de hoy, descartando los que estén cancelados
   let candidate: { startsAt: number; date: string } | undefined
 
-  for (let ahead = 0; ahead <= 60 && !candidate; ahead++) {
+  const firstSaturday = (SATURDAY - today.weekday + 7) % 7
+  for (let ahead = firstSaturday; ahead <= 60 && !candidate; ahead += 7) {
     const probe = partsInTz(
-      Date.UTC(today.year, today.month - 1, today.day + ahead, 12)
+      Date.UTC(today.year, today.month - 1, today.day + ahead, 12),
     )
-
-    if (probe.weekday !== SATURDAY) continue
 
     const date = isoDate(probe.year, probe.month, probe.day)
     if (SKIPPED_RUNS.some((skipped) => skipped.date === date)) continue
@@ -129,7 +125,7 @@ export function getNextRun(now: Date = new Date()): NextRun {
       probe.month,
       probe.day,
       hour,
-      minute
+      minute,
     )
 
     // Un sábado a las 9:00 la salida de hoy ya ha pasado: toca la siguiente
@@ -138,7 +134,8 @@ export function getNextRun(now: Date = new Date()): NextRun {
     candidate = { startsAt, date }
   }
 
-  const useSpecial = special && (!candidate || special.startsAt < candidate.startsAt)
+  const useSpecial =
+    special && (!candidate || special.startsAt < candidate.startsAt)
 
   const startsAt = useSpecial ? special.startsAt : candidate!.startsAt
   const chosen = partsInTz(startsAt)
@@ -153,7 +150,7 @@ export function getNextRun(now: Date = new Date()): NextRun {
       chosen.day === today.day,
     title: useSpecial ? special.run.title : undefined,
     note: useSpecial ? special.run.note : undefined,
-    place: (useSpecial ? special.run.place : undefined) ?? CLUB.meetingPoint
+    place: (useSpecial ? special.run.place : undefined) ?? CLUB.meetingPoint,
   }
 }
 
@@ -163,7 +160,7 @@ export function formatRunDate(date: Date) {
     timeZone: TZ,
     weekday: 'long',
     day: 'numeric',
-    month: 'long'
+    month: 'long',
   }).format(date)
 }
 
@@ -171,7 +168,7 @@ export function formatRunDate(date: Date) {
 export function timeUntil(startsAt: Date, now: Date = new Date()) {
   const minutes = Math.max(
     0,
-    Math.round((startsAt.getTime() - now.getTime()) / 60_000)
+    Math.round((startsAt.getTime() - now.getTime()) / 60_000),
   )
 
   if (minutes < 60) {

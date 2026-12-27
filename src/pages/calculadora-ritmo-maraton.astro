@@ -1,0 +1,314 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import Logo from '@/components/Logo.astro'
+import Footer from '@/components/Footer.astro'
+import { BARCELONA, SITE } from '@/consts'
+import { CHECKPOINTS, DISTANCES, MARATHON_KM, predict } from '@/lib/marathon'
+
+const example = predict('10K', 50 * 60)
+const date = new Date(BARCELONA.date).toLocaleDateString('es-ES', { dateStyle: 'long', timeZone: 'UTC' })
+---
+
+<Layout
+  title="Calculadora de ritmo de maratón desde 5K, 10K o 21K | Le Tigre"
+  description="Calcula tu ritmo por km, tiempo final y parciales para la Maratón de Barcelona con tu marca de 5K, 10K o media. Consulta kilometraje semanal y tiradas largas."
+  calculator
+>
+  <header class="container-page flex items-center justify-between py-3 md:py-5">
+    <a href="/" class="flex items-center gap-2 font-display text-lg uppercase sm:text-xl">
+      <Logo class="w-9 text-brand" />{SITE.name}
+    </a>
+    <a class="text-sm text-brand hover:underline inline-flex items-center gap-2" href="/#carreras">
+      <span aria-hidden="true">←</span> Calendario
+    </a>
+  </header>
+
+  <main class="container-page pb-20">
+    <section class="grid items-center gap-5 border-t border-brand/25 pt-5 pb-12 md:grid-cols-2 md:gap-10 lg:gap-20 lg:py-16">
+      <div>
+        <p class="eyebrow">Objetivo Barcelona</p>
+        <h1 class="mt-3 text-[clamp(2.3rem,5.35vw,4.125rem)] leading-[1.1]">
+          Calculadora de<br />ritmo de maratón
+        </h1>
+        <p class="mt-3 max-w-md text-white/75">Elige tu marca reciente en la distancia más larga que hayas corrido en competición.</p>
+
+        <form id="prediction" class="mt-4 grid gap-4 md:mt-6 md:gap-5">
+          <fieldset>
+            <legend class="sr-only">Distancia de tu carrera</legend>
+            <div class="choices">
+              {Object.keys(DISTANCES).map(key => (
+                <label>
+                  <input class="sr-only" type="radio" name="distance" value={key} checked={key === '10K'} />
+                  <span>{key}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset aria-describedby="error">
+            <legend class="sr-only">Tu tiempo de carrera</legend>
+            <div class="clock">
+              {['Horas', 'Minutos', 'Segundos'].map((unit, i) => (
+                <label>
+                  <input aria-label={unit} name={unit} type="text" inputmode="numeric" maxlength="2" autocomplete="off"
+                    value={i === 1 ? '50' : '00'} required />
+                  {unit}
+                </label>
+              ))}
+            </div>
+            <p id="error" role="alert" class="mt-2 text-sm text-orange-300 empty:hidden"></p>
+          </fieldset>
+          <label class="flex items-center justify-between gap-3 text-sm font-semibold">
+            Margen sobre la estimación
+            <select name="margin" class="rounded-xl border border-white/30 bg-ink-800 px-3 py-3 text-base">
+              <option value="0">Sin margen</option>
+              {[5, 10, 15, 20, 30].map(m => <option value={m}>+{m} min</option>)}
+            </select>
+          </label>
+          <p hidden id="limit" class="text-sm text-orange-200" role="status">
+            Tu estimación supera las 6 horas. El <a class="underline" href="https://zurichmaratobarcelona.es/es/soy-corredor-a/reglamento/">reglamento de Barcelona</a> cuenta ese límite desde la salida del último participante.
+          </p>
+        </form>
+        <noscript>Activa JavaScript para cambiar el ejemplo de 10 km en 50 minutos.</noscript>
+      </div>
+
+      <div class="bib">
+        <div class="bib-header">
+          <div>
+            <h2>Maratón de Barcelona</h2>
+            <time datetime={BARCELONA.date}>{date}</time>
+          </div>
+          <Logo variant="badge" class="w-[17%] shrink-0" />
+        </div>
+        <div class="bib-result" role="status" aria-atomic="true">
+          <p>Ritmo medio</p>
+          <div class="pace"><span id="pace">{example.pace}</span> <span>min/km</span></div>
+          <p>Tiempo en meta <span id="finish">{example.finish}</span></p>
+        </div>
+        <img src={BARCELONA.image} width="640" height="116" alt="" />
+        <div class="bib-foot">
+          <span>Le Tigre Run</span>
+          <div aria-hidden="true"></div>
+          <span>42,195 km</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid gap-12 border-t border-brand/25 pt-12 md:grid-cols-2 lg:gap-20">
+      <section>
+        <h2 class="heading-section">Tiempos de paso</h2>
+        <p class="lede mt-4">Tiempo acumulado desde la salida si mantienes el ritmo. Los parciales incluyen el margen que elijas.</p>
+        <table class="mt-5 w-full text-left tabular-nums">
+          <thead class="text-sm text-white/70">
+            <tr><th scope="col">Distancia</th><th scope="col" class="text-right">Tiempo</th></tr>
+          </thead>
+          <tbody>
+            {CHECKPOINTS.map((km, index) => (
+              <tr class:list={[(km === DISTANCES['21K'] || km === MARATHON_KM) && 'text-brand']}>
+                <th scope="row">{km === MARATHON_KM ? 'Meta · 42,195 km' : km === DISTANCES['21K'] ? 'Media · 21,0975 km' : km + ' km'}</th>
+                <td data-split>{example.splits[index]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2 class="heading-section">Camino a <span class="text-brand">Barcelona</span></h2>
+        <p class="lede mt-4">
+          <span id="countdown" class="font-semibold text-white"></span>
+          Si preparas tu primer maratón, toma como referencia estas tres semanas de un plan de 18. Elige la carga según lo que ya corres y cómo recuperas.
+        </p>
+        <table class="mt-5 w-full text-left tabular-nums">
+          <thead class="text-sm text-white/70">
+            <tr><th scope="col">Semana</th><th scope="col" class="text-right">Total</th><th scope="col" class="text-right">Tirada larga</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">1 · Inicio</th><td>24 km</td><td>10 km</td></tr>
+            <tr><th scope="row">10 · Fondo</th><td>47 km</td><td>24 km</td></tr>
+            <tr><th scope="row">15 · Pico</th><td>64 km</td><td>32 km</td></tr>
+          </tbody>
+        </table>
+        <p class="mt-3 text-sm text-white/65">
+          Kilómetros aproximados, con la tirada incluida. Datos de <a class="text-brand underline" href="https://www.halhigdon.com/training-programs/marathon-training/novice-1-marathon/">Hal Higdon, Novice 1</a>.
+        </p>
+        <ul class="mt-6 list-disc space-y-3 pl-5 text-white/80 marker:text-brand">
+          <li>Reparte los kilómetros en cuatro días. Deja dos para descansar y uno para otra actividad suave.</li>
+          <li>Haz la tirada larga a un ritmo que te deje hablar. Aprovecha para probar la bebida y la comida que llevarás en carrera.</li>
+          <li>Alterna semanas de subida y descarga. Baja el volumen las últimas tres semanas. Si llegas justo de tiempo, evita comprimir el plan para recuperar kilómetros.</li>
+        </ul>
+        <a class="btn-outline mt-6" href={BARCELONA.url}>Web oficial de la Marató ↗</a>
+      </section>
+    </div>
+
+    <section class="mt-14 max-w-3xl">
+      <h2 class="text-3xl">¿Cómo se calcula el ritmo?</h2>
+      <p class="lede mt-4">
+        Usamos la fórmula de Riegel. Multiplicamos tu tiempo por (42,195 / distancia en km) elevado a 1,06.
+        Para la media usamos 21,0975 km. Sumamos el margen que elijas y dividimos el tiempo final entre 42,195 para obtener el ritmo por kilómetro.
+      </p>
+      <p class="lede mt-4">
+        La estimación puede ser <a class="text-brand underline" href="https://pubmed.ncbi.nlm.nih.gov/27570626/">demasiado optimista en maratón</a>, sobre todo al partir de un 5K.
+        Contrástala con tus tiradas largas y añade unos minutos si quieres salir con más calma.
+      </p>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<script>
+  import { madridDate } from '@/lib/calendar'
+  import { DISTANCES, predict, readTime, type Distance } from '@/lib/marathon'
+
+  const form = document.querySelector<HTMLFormElement>('#prediction')!
+  const fields = [...form.querySelectorAll<HTMLInputElement>('input[type=text]')]
+  const error = document.getElementById('error')!
+  const splits = document.querySelectorAll('[data-split]')
+  const times = { '5K': ['00', '25', '00'], '10K': ['00', '50', '00'], '21K': ['01', '50', '00'] }
+
+  function update(event?: Event) {
+    const data = new FormData(form)
+    const key = data.get('distance') as Distance
+    if (event?.target instanceof HTMLInputElement && event.target.name === 'distance') {
+      fields.forEach((field, i) => { field.value = times[key][i] })
+    }
+    times[key] = fields.map(field => field.value)
+    const [h, m, s] = times[key]
+    const time = readTime(h, m, s)
+    const valid = time && time >= DISTANCES[key] * 120 && time <= DISTANCES[key] * 1800
+    const result = valid ? predict(key, time, Number(data.get('margin'))) : null
+    document.getElementById('limit')!.hidden = !result || result.finishSeconds <= 6 * 3600
+    error.textContent = result ? '' : time
+      ? 'Revisa la distancia y la marca. Usa un ritmo entre 2 y 30 min/km.'
+      : 'Completa el tiempo. Los minutos y segundos van de 00 a 59.'
+    document.getElementById('pace')!.textContent = result?.pace ?? '–:––'
+    document.getElementById('finish')!.textContent = result?.finish ?? '–:––:––'
+    splits.forEach((cell, i) => { cell.textContent = result?.splits[i] ?? '—' })
+  }
+
+  for (const field of fields) {
+    field.addEventListener('focus', () => field.select())
+    field.addEventListener('blur', () => {
+      if (/^\d$/.test(field.value)) field.value = field.value.padStart(2, '0')
+    })
+  }
+  form.addEventListener('input', update)
+  form.addEventListener('submit', event => event.preventDefault())
+  update()
+
+  const date = document.querySelector<HTMLTimeElement>('.bib time')!.dateTime
+  const days = (Date.parse(date) - Date.parse(madridDate())) / 86400000
+  document.getElementById('countdown')!.textContent = days > 1 ? `Faltan ${days} días para la Marató. `
+    : days === 1 ? 'Mañana es la Marató. ' : days === 0 ? '¡Hoy es la Marató! ' : ''
+</script>
+
+<style>
+  .choices, .clock {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    text-align: center;
+  }
+  .choices {
+    padding: 4px;
+    background: var(--color-ink-800);
+    border-radius: 2rem;
+  }
+  .choices span {
+    display: block;
+    font: 1.25rem/2.75rem var(--font-display);
+    cursor: pointer;
+    border-radius: 2rem;
+  }
+  .choices :checked + span {
+    color: var(--color-ink-950);
+    background-color: var(--color-brand);
+  }
+  .choices input:focus-visible + span {
+    outline: 2px solid white;
+    outline-offset: 2px;
+  }
+  .clock {
+    gap: 1.5rem;
+    color: #fffc;
+    font-size: .875rem;
+  }
+  .clock label { position: relative; }
+  .clock input {
+    display: block;
+    width: 100%;
+    margin-bottom: .4rem;
+    padding-block: .6rem;
+    font: 2.5rem/1.3 var(--font-display);
+    border: 1px solid #fff4;
+    border-radius: 1rem;
+    background-color: var(--color-ink-800);
+    color: white;
+    text-align: center;
+  }
+  .clock label + label::before {
+    content: ':';
+    position: absolute;
+    left: -1.5rem;
+    width: 1.5rem;
+    font: 2rem/4.5rem var(--font-display);
+  }
+  .bib {
+    container-type: inline-size;
+    background-color: var(--color-brand);
+    color: var(--color-ink-950);
+    border-radius: 1rem;
+    overflow: hidden;
+    transform: rotate(1.5deg);
+    font-family: var(--font-display);
+    text-transform: uppercase;
+  }
+  .bib-header, .bib-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4cqw 6cqw;
+  }
+  .bib-header {
+    border-bottom: 2px dashed #06030b66;
+    font-size: 4cqw;
+  }
+  .bib-header h2 { font-size: 7.25cqw; line-height: 1.25; }
+  .bib-result {
+    padding: 5cqw 0 1cqw;
+    text-align: center;
+    font-size: 4.5cqw;
+  }
+  .pace {
+    font-size: 6cqw;
+    line-height: 1.15;
+    text-transform: lowercase;
+    margin: 1cqw 0 3cqw;
+  }
+  #pace { font-size: 28cqw; letter-spacing: -.025em; }
+  #finish { font-size: 7cqw; margin-left: 2cqw; }
+  .bib-foot {
+    color: var(--color-brand);
+    margin-top: -1px;
+    background: var(--color-ink-950);
+    border: 2px solid var(--color-brand);
+    border-top: 0;
+    border-radius: 0 0 1rem 1rem;
+    font-size: 4cqw;
+    line-height: 1;
+  }
+  .bib-foot div {
+    height: 5cqw;
+    width: 35%;
+    background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 6px, currentColor 6px 7px, transparent 7px 9px, currentColor 9px 13px, transparent 13px 15px);
+  }
+  th, td { padding-block: .75rem; border-bottom: 1px solid #fff2; }
+  td { text-align: right; font: 1.375rem/1.2 var(--font-display); }
+  @media (max-width: 47.99rem) {
+    h1 { font-size: 11vw; }
+    .bib { transform: none; }
+    .clock input { font-size: 2rem; }
+    .bib-result { padding-top: 3cqw; }
+    #pace { font-size: 24cqw; }
+    .clock label + label::before { line-height: 3.8rem; }
+  }
+</style>

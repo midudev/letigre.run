@@ -22,7 +22,7 @@ import SocialLinks from '@/components/SocialLinks.astro'
       loop
       playsinline
       preload="none"
-      data-hero-video
+      data-loop
     >
       <source
         src="/videos/web/hero-sm.mp4"
@@ -38,7 +38,7 @@ import SocialLinks from '@/components/SocialLinks.astro'
       decoding="sync"
       draggable="false"
       class="pointer-events-none absolute inset-0 size-full object-cover"
-      data-hero-poster
+      data-video-poster
     />
   </div>
 
@@ -64,20 +64,25 @@ import SocialLinks from '@/components/SocialLinks.astro'
   />
 
   <div class="container-page flex min-h-[100svh] flex-col pt-8">
-    <Logo
-      variant="croissant"
-      title="Run with Le Tigre"
-      class="w-52 text-brand sm:w-64"
-    />
+    <div class="flex items-center justify-between gap-4">
+      <Logo
+        variant="croissant"
+        title="Run with Le Tigre"
+        class="w-[48%] shrink-0 max-w-64 text-brand"
+      />
+      <a href="/calculadora-ritmo-maraton/" class="btn-outline text-center leading-tight bg-ink-950/60 max-sm:px-3 max-sm:py-2 max-sm:text-sm">
+        Calculadora de ritmo
+      </a>
+    </div>
 
     <div class="flex flex-1 flex-col justify-center py-10">
-      <p class="text-[15vw] leading-[0.85] sm:text-7xl lg:text-8xl">
+      <p class="font-display uppercase text-[15vw] leading-[0.98] sm:text-7xl lg:text-8xl">
         Corre,<br />
         <span class="text-brand">desayuna</span><br />
         y repite
       </p>
 
-      <h1 class="mt-6 max-w-lg text-lg font-semibold">Club de running en El Prat de Llobregat</h1>
+      <h1 class="mt-6 max-w-lg text-lg">Club de running en El Prat de Llobregat</h1>
       <p class="max-w-lg text-lg/relaxed text-white/75">
         Nosotros ponemos el café y los croissants, y tú pones el running.
       </p>
@@ -118,68 +123,3 @@ import SocialLinks from '@/components/SocialLinks.astro'
     </div>
   </div>
 </header>
-
-<script>
-  const video = document.querySelector<HTMLVideoElement>('[data-hero-video]')
-  const poster = document.querySelector<HTMLElement>('[data-hero-poster]')
-
-  if (video) {
-    const connection = (navigator as any).connection
-    const savesData = connection?.saveData === true
-    const slowNetwork = /^(slow-)?2g$/.test(connection?.effectiveType ?? '')
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    const handoffPoster = () => {
-      if (!poster || poster.dataset.handedOff === '1') return
-      poster.dataset.handedOff = '1'
-      // Sin fade: el frame del vídeo ya está; swap instantáneo.
-      poster.hidden = true
-    }
-
-    const armPosterHandoff = () => {
-      if (!poster || poster.dataset.arming === '1') return
-      poster.dataset.arming = '1'
-
-      const v = video as HTMLVideoElement & {
-        requestVideoFrameCallback?: (cb: () => void) => number
-      }
-
-      if (typeof v.requestVideoFrameCallback === 'function') {
-        v.requestVideoFrameCallback(() => {
-          requestAnimationFrame(handoffPoster)
-        })
-      } else {
-        const onPlaying = () => {
-          requestAnimationFrame(() => requestAnimationFrame(handoffPoster))
-          video.removeEventListener('playing', onPlaying)
-        }
-        video.addEventListener('playing', onPlaying)
-      }
-    }
-
-    // Con ahorro de datos, red lenta o animaciones reducidas se queda el poster:
-    // el hero se ve igual de bien y no se gastan megas a lo tonto
-    if (!savesData && !slowNetwork && !reducedMotion) {
-      // Se arranca tras el primer pintado para no competir con el LCP
-      const start = () => {
-        video.preload = 'auto'
-        armPosterHandoff()
-        video.play().catch(() => {
-          // Autoplay bloqueado: se queda el poster
-        })
-      }
-
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(start, { timeout: 2000 })
-      } else {
-        addEventListener('load', start, { once: true })
-      }
-    }
-
-    // Un vídeo de fondo que sigue corriendo en una pestaña oculta sólo gasta batería
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) video.pause()
-      else if (video.preload === 'auto') video.play().catch(() => {})
-    })
-  }
-</script>
