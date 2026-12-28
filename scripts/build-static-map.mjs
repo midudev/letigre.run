@@ -2,11 +2,11 @@
 // CARTO, para no tener que cargar MapLibre (~550 KB de JS) sólo para mostrar un
 // mapa que nadie va a mover.
 //
-// Offline only: no forma parte de `pnpm build` ni del deploy.
+// Offline only: no forma parte de `bun run build` ni del deploy.
 // Requiere ImageMagick 7 (`magick` en el PATH): brew install imagemagick
 //
-// Uso: pnpm map
-// El resultado va a src/assets/map-meeting-point.png; luego `pnpm images`
+// Uso: bun run map
+// El resultado va a src/assets/map-meeting-point.png; luego `bun run images`
 // genera las variantes AVIF/WebP/JPG en public/images/map/.
 import { execFileSync } from 'node:child_process'
 import { mkdtemp, mkdir, rm, writeFile, stat } from 'node:fs/promises'
@@ -145,7 +145,7 @@ try {
 
   const kb = Math.round((await stat(OUTPUT)).size / 1024)
   console.log(`[map] ${OUTPUT} (${kb} KB)`)
-  console.log('[map] Siguiente paso: pnpm images')
+  console.log('[map] Siguiente paso: bun run images')
 } finally {
   await rm(workDir, { recursive: true, force: true })
 }

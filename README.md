@@ -12,23 +12,23 @@ Sitio de [Le Tigre Running Community](https://letigre.run): club de running del 
 - [Tailwind CSS 4](https://tailwindcss.com)
 - Deploy en [Cloudflare Workers Assets](https://developers.cloudflare.com/workers/static-assets/) con [`cf`](https://developers.cloudflare.com/cf/) (Cloudflare CLI)
 
-Node `>=24` y [pnpm](https://pnpm.io).
+Node `>=24` y [Bun](https://bun.sh).
 
 ## Arrancar
 
 ```sh
-pnpm install
-pnpm dev
+bun install
+bun run dev
 ```
 
 El servidor local queda en `http://localhost:4321`.
 
 | Comando | Qué hace |
 | --- | --- |
-| `pnpm dev` | Servidor de desarrollo |
-| `pnpm build` | Build de producción en `dist/` |
-| `pnpm preview` | Previsualiza el build |
-| `pnpm deploy` | Build + `cf deploy dist` a Cloudflare |
+| `bun run dev` | Servidor de desarrollo |
+| `bun run build` | Build de producción en `dist/` |
+| `bun run preview` | Previsualiza el build |
+| `bun run deploy` | Build + `cf deploy dist` a Cloudflare |
 
 ## Contenido
 
@@ -90,19 +90,19 @@ Las fotos, el mapa y los pósters de vídeo **no** se generan en el build. Se pr
 
 | Comando | Requiere | Qué hace |
 | --- | --- | --- |
-| `pnpm images` | ImageMagick 7 (`magick`) | Variantes AVIF / WebP / JPG en `public/images/` |
-| `pnpm map` | ImageMagick 7 | Mapa estático del punto de encuentro (teselas CARTO) |
-| `pnpm posters` | ffmpeg + ImageMagick | Primer frame de cada MP4 como póster |
-| `pnpm logos` | SVGO | Optimiza los SVG de `src/assets/logos/` |
+| `bun run images` | ImageMagick 7 (`magick`) | Variantes AVIF / WebP / JPG en `public/images/` |
+| `bun run map` | ImageMagick 7 | Mapa estático del punto de encuentro (teselas CARTO) |
+| `bun run posters` | ffmpeg + ImageMagick | Primer frame de cada MP4 como póster |
+| `bun run logos` | SVGO | Optimiza los SVG de `src/assets/logos/` |
 
-Tras cambiar el mapa: `pnpm map` y luego `pnpm images`.
+Tras cambiar el mapa: `bun run map` y luego `bun run images`.
 
 Las fuentes originales que no van al sitio pueden vivir en `media/` (está en `.gitignore`).
 
 ## Deploy
 
 ```sh
-pnpm deploy
+bun run deploy
 ```
 
 Equivale a `astro build && cf deploy dist` (config en [`cloudflare.config.ts`](cloudflare.config.ts)). El Worker `letigre-run` sirve `dist/` como assets estáticos. Dominio: `https://letigre.run`.

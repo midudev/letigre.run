@@ -2,11 +2,11 @@
 // póster WebP (y JPG si ya existía). Así al arrancar el vídeo no hay salto:
 // el póster y el frame 0 son la misma imagen.
 //
-// Offline only: no forma parte de `pnpm build` ni del deploy.
+// Offline only: no forma parte de `bun run build` ni del deploy.
 // Usa silice (macOS 26+ con Apple Silicon) y, si falta o falla, ffmpeg.
 // Requiere uno de los dos e ImageMagick 7 (`magick`) en el PATH.
 //
-// Uso: pnpm posters
+// Uso: bun run posters
 import { execFileSync } from 'node:child_process'
 import { readdir, rm, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'

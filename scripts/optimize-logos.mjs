@@ -1,6 +1,6 @@
 // Optimiza los SVG de marca en src/assets/logos.
 //
-// Offline only: no forma parte de `pnpm build` ni del deploy. Los logos
+// Offline only: no forma parte de `bun run build` ni del deploy. Los logos
 // ya optimizados viven en el repo; este script sólo se lanza a mano cuando
 // se reexportan desde Illustrator.
 //
@@ -8,7 +8,7 @@
 //   brew install svgo
 //   # o: npm install -g svgo
 //
-// Uso: pnpm logos
+// Uso: bun run logos
 import { execFileSync } from 'node:child_process'
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'

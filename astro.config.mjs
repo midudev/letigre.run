@@ -12,7 +12,7 @@ export default defineConfig({
   output: 'static',
   devToolbar: { enabled: false },
   integrations: [sitemap()],
-  // Las fotos se optimizan offline con `pnpm images` y se sirven desde
+  // Las fotos se optimizan offline con `bun run images` y se sirven desde
   // public/images con <picture>. Sin Sharp en el build de Astro.
   image: {
     service: {

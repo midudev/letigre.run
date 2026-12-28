@@ -1,12 +1,12 @@
 // Genera variantes AVIF / WebP / JPG de las fotos del sitio en public/images.
 //
-// Offline only: no forma parte de `pnpm build` ni del deploy. Los resultados
+// Offline only: no forma parte de `bun run build` ni del deploy. Los resultados
 // se commitean en public/images y Astro los sirve tal cual.
 //
 // Requiere ImageMagick 7 en el PATH (`magick`).
 //   brew install imagemagick
 //
-// Uso: pnpm images
+// Uso: bun run images
 import { execFileSync } from 'node:child_process'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
